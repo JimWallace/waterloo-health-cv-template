@@ -5,6 +5,10 @@ fixes, major for anything renamed or removed (with what a CV must change).
 
 ## Unreleased
 
+## v0.12.1 — 2026-12-11
+
+One fix: nothing for a CV to change.
+
 - The grants table gives its room to the short title. Names and agency now
   take their widest line, up to `\cvgrantnamewidth` (now 4cm) and
   `\cvgrantagencywidth` (now 3.4cm, or more when every short title still
