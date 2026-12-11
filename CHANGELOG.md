@@ -5,6 +5,15 @@ fixes, major for anything renamed or removed (with what a CV must change).
 
 ## Unreleased
 
+- The grants table gives its room to the short title. Names and agency now
+  take their widest line, up to `\cvgrantnamewidth` (now 4cm) and
+  `\cvgrantagencywidth` (now 3.4cm, or more when every short title still
+  fits on one line), longer lines wrapping as before, and the short title
+  takes the rest. Before, names and agency were always
+  4.15cm wide, so the title column was the narrowest in the table and long
+  titles wrapped to four or five lines. Nothing for a CV to change; a CV
+  that set either length keeps it as a maximum.
+
 ## v0.12.0 — 2026-11-24
 
 One addition: nothing for a CV to change.
