@@ -73,10 +73,13 @@
 % Column widths: names, agency and short title wrap; amount and tenure don't.
 % The table is exactly \linewidth wide and lines up with the text margins: no
 % padding at the outer edges, 2\cvgrantcolsep between columns. Amount and
-% tenure take their widest entry, and the short title takes what is left
-% (\printgrants works it out), so a wide amount narrows the title column.
-\newlength\cvgrantnamewidth   \setlength\cvgrantnamewidth{4.15cm}
-\newlength\cvgrantagencywidth \setlength\cvgrantagencywidth{4.15cm}
+% tenure take their widest entry; names take their widest line, up to
+% \cvgrantnamewidth; agency its widest, up to \cvgrantagencywidth or, when the
+% short titles all fit beside it, up to what they leave; and the short title
+% takes what is left (\printgrants works it out). Longer lines wrap, so the
+% column that holds the most text gets the most room.
+\newlength\cvgrantnamewidth   \setlength\cvgrantnamewidth{4cm}
+\newlength\cvgrantagencywidth \setlength\cvgrantagencywidth{3.4cm}
 \newlength\cvgranttitlewidth
 \newlength\cvgrantcolsep      \setlength\cvgrantcolsep{4pt}
 
@@ -142,10 +145,21 @@
   \ifdim\@tempdima>#1\global#1\@tempdima\fi}
 \newlength\cv@amountwd
 \newlength\cv@tenurewd
-% measure the amount and tenure columns over the collected rows
+\newlength\cv@namewd
+\newlength\cv@agencywd
+\newlength\cv@titlewd
+% measure the columns over the collected rows: amount and tenure, and the
+% widest line of names (one investigator a line, \me with the role, as
+% \cv@grantline prints them), of agency and of the short title
 \newcommand\cv@measureline[9]{%
   \cv@widest\cv@amountwd{\cv@amount{#5}}%
-  \cv@widest\cv@tenurewd{\cv@tenure{#6}{#7}}}
+  \cv@widest\cv@tenurewd{\cv@tenure{#6}{#7}}%
+  \cv@widest\cv@namewd{\def\newline{\tabularnewline}\def\me{\textbf{\cv@owner
+      \ifx\relax#2\relax\else\space(#2)\fi}}%
+    \begin{tabular}{@{}l@{}}#3\end{tabular}}%
+  \cv@widest\cv@agencywd{#4}%
+  \cv@widest\cv@titlewd{\def\newline{\tabularnewline}%
+    \begin{tabular}{@{}l@{}}#8\end{tabular}}}
 
 \DeclareSortingTemplate{cvgrants}{
   \sort[direction=descending]{\field{year}}
@@ -178,14 +192,26 @@
   \setlength\tabcolsep{\cvgrantcolsep}%
   \global\cv@amountwd\z@
   \global\cv@tenurewd\z@
+  \global\cv@namewd\z@
+  \global\cv@agencywd\z@
+  \global\cv@titlewd\z@
   \cv@widest\cv@amountwd{\underline{\$ Amount}}%
   \cv@widest\cv@tenurewd{\underline{Tenure}}%
+  \cv@widest\cv@namewd{\underline{Names of Researcher(s)}}%
+  \cv@widest\cv@agencywd{\underline{Agency}}%
   {\def\\{}\let\cv@grantline\cv@measureline\cv@rows}%
-  \setlength\cvgranttitlewidth{\dimexpr\linewidth-\cvgrantnamewidth
-    -\cvgrantagencywidth-\cv@amountwd-\cv@tenurewd-8\tabcolsep\relax}%
+  % names: the widest line, at most \cvgrantnamewidth; agency: the widest, at
+  % most \cvgrantagencywidth or the room the widest short title leaves
+  \ifdim\cv@namewd>\cvgrantnamewidth \global\cv@namewd\cvgrantnamewidth\fi
+  \@tempdimb\dimexpr\linewidth-\cv@namewd-\cv@amountwd-\cv@tenurewd
+    -\cv@titlewd-8\tabcolsep\relax
+  \ifdim\@tempdimb<\cvgrantagencywidth \@tempdimb\cvgrantagencywidth\fi
+  \ifdim\cv@agencywd>\@tempdimb \global\cv@agencywd\@tempdimb\fi
+  \setlength\cvgranttitlewidth{\dimexpr\linewidth-\cv@namewd
+    -\cv@agencywd-\cv@amountwd-\cv@tenurewd-8\tabcolsep\relax}%
   \cv@block\setlength\LTpre{\z@}% one blank line after the heading (uwhealthcv.sty)
-  \begin{longtable}[c]{@{}>{\raggedright\arraybackslash}p{\cvgrantnamewidth}
-                       >{\raggedright\arraybackslash}p{\cvgrantagencywidth}
+  \begin{longtable}[c]{@{}>{\raggedright\arraybackslash}p{\cv@namewd}
+                       >{\raggedright\arraybackslash}p{\cv@agencywd}
                        l l
                        >{\raggedright\arraybackslash}p{\cvgranttitlewidth}@{}}
   \underline{Names of Researcher(s)} & \underline{Agency} & \underline{\$ Amount} &
